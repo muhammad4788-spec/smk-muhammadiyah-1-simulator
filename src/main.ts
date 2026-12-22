@@ -60,13 +60,11 @@ function room(parent:THREE.Group, r:Room, y:number, wallH=2.8) {
   const floorMat = new THREE.MeshStandardMaterial({color:r.color ?? 0xd8d8ce,roughness:.95});
   box(parent,r.x,y-.12,r.z,r.w,.24,r.d,floorMat,false);
   const t=.18, h=wallH;
-  // Four perimeter walls with a broad opening at the front; door gaps are visual, not collision-accurate.
   box(parent,r.x-r.w/2+t/2,y+h/2,r.z,t,h,r.d,mats.wall);
   box(parent,r.x+r.w/2-t/2,y+h/2,r.z,t,h,r.d,mats.wall);
   box(parent,r.x,y+h/2,r.z-r.d/2+t/2,r.w,h,t,mats.wall);
   box(parent,r.x,y+h/2,r.z+r.d/2-t/2,r.w*.34,h,t,mats.wall);
   box(parent,r.x-r.w*.33,y+h/2,r.z+r.d/2-t/2,r.w*.34,h,t,mats.wall);
-  // blue upper fascia and window strip
   box(parent,r.x,y+h-.16,r.z-r.d/2-.02,r.w,.32,.12,mats.blue);
   const frontGlass=box(parent,r.x,y+1.35,r.z+r.d/2+.02,r.w*.30,1.65,.045,mats.glass,false);
   frontGlass.material=mats.glass;
@@ -101,7 +99,6 @@ function tree(x:number,z:number) {
 }
 function buildFloor1(){
  const g=floors[0], y=0;
- // Site and first-floor plan: lobby + TU in the front-right wing, mosque and washrooms to the left.
  room(g,{name:'MASJID ANNAS BIN MALIK',x:-12,z:4,w:8,d:7,floor:1,color:0xd9d7c8},y,3.4);
  room(g,{name:'WC PRIA',x:-6,z:4,w:3,d:4,floor:1},y);
  room(g,{name:'WC WANITA',x:-2.5,z:4,w:3,d:4,floor:1},y);
@@ -114,7 +111,6 @@ function buildFloor1(){
 }
 function buildFloor2(){
  const g=floors[1], y=4.1;
- // Long teaching corridor with administration/support rooms along the front and classrooms opposite.
  const rooms:Room[]=[
   {name:'RUANG 2',x:-17,z:0,w:4,d:5,floor:2},{name:'OSIS DAN UKS',x:-13,z:0,w:3.5,d:5,floor:2},
   {name:'WAKASIS DAN BK',x:-9.5,z:0,w:3.5,d:5,floor:2},{name:'RUANG KEPALA SEKOLAH',x:-5.5,z:0,w:4,d:5,floor:2},
@@ -133,12 +129,10 @@ function buildFloor2(){
  room(g,{name:'KELAS AKI',x:17,z:6.7,w:5,d:4.3,floor:2},y);
  stairs(g,20,8,y+.2);
  label(g,'LANTAI 2',20,y+4.1,-5,1.2);
- // Furniture in a few representative rooms
  classroomFurniture(g,5,y,0,2,2);classroomFurniture(g,14,y,0,2,2);classroomFurniture(g,49,y,0,2,2);
 }
 function buildFloor3(){
  const g=floors[2], y=8.2;
- // Shape follows the user's plan: west-to-east WC, language lab, stair, AKL, long corridor, warehouse/server.
  room(g,{name:'WC',x:-17,z:0,w:3,d:4,floor:3},y);
  room(g,{name:'LAB BAHASA',x:-12,z:0,w:5,d:4,floor:3},y);
  stairs(g,-5,4,y+.2);
@@ -155,16 +149,24 @@ function buildFloor3(){
  room(g,{name:'LAB PPLG',x:18,z:10,w:5,d:4,floor:3},y);
  corridor(g,24,10,3,4,y);
  label(g,'LANTAI 3',1,y+4.1,-6,1.2);
- // lab equipment
  for(const x of [12,18]){classroomFurniture(g,x,y,5.3,2,2);classroomFurniture(g,x,y,10,2,2)}
  for(let i=0;i<4;i++){box(g,27.2,y+.55,-.9+i*.9,.65,.9,.65,mats.black);box(g,27.2,y+1.05,-.9+i*.9,.58,.07,.58,mats.blue)}
 }
 buildFloor1();buildFloor2();buildFloor3();
 
-// FASE 3: interior tematik, papan nama, dan karakter sekolah.
 function signBoard(parent:THREE.Group,x:number,y:number,z:number,title:string,w=2.2){
   box(parent,x,y,z,w,1.0,.10,mats.darkBlue);
   const c=document.createElement('canvas');c.width=512;c.height=220;const ctx=c.getContext('2d')!;
   ctx.fillStyle='#123b43';ctx.fillRect(0,0,512,220);ctx.strokeStyle='#a4e9cf';ctx.lineWidth=8;ctx.strokeRect(8,8,496,204);
   ctx.fillStyle='#f5fff9';ctx.textAlign='center';ctx.font='bold 31px Arial';title.split('|').forEach((line,i)=>ctx.fillText(line,256,88+i*48));
   const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+  const panel=new THREE.Mesh(new THREE.PlaneGeometry(w-.12,.88),new THREE.MeshBasicMaterial({map:tex}));panel.position.set(x,y,z+.061);parent.add(panel);
+}
+function pcDesk(parent:THREE.Group,x:number,y:number,z:number){
+  desk(parent,x,y,z);box(parent,x,y+.98,z-.08,.72,.48,.08,mats.black);
+  box(parent,x,y+.99,z-.025,.62,.37,.025,new THREE.MeshStandardMaterial({color:0x397e88,emissive:0x102c35}));
+  box(parent,x,y+.29,z+.55,.55,.52,.12,mats.wood);
+}
+function bookShelf(parent:THREE.Group,x:number,y:number,z:number){
+  box(parent,x,y+1.2,z,1.8,2.4,.38,mats.wood);
+  for(let i=0;i<4;i++){box(parent,x,y+.48+i*.48,z+.22,1.72,.055,.45,mats.darkBlue);
