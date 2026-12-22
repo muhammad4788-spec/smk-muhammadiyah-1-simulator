@@ -36,16 +36,16 @@ const mats = {
   trim: new THREE.MeshStandardMaterial({ color: 0xeff5ed, roughness: .7 }),
   black: new THREE.MeshStandardMaterial({ color: 0x27343a, roughness: .8 })
 };
-const building = new THREE.Group(); scene.add(building);
-const floors: THREE.Group[] = [new THREE.Group(), new THREE.Group(), new THREE.Group()];
+const building = new THREE.Object3D(); scene.add(building);
+const floors: THREE.Object3D[] = [new THREE.Object3D(), new THREE.Object3D(), new THREE.Object3D()];
 floors.forEach(g => building.add(g));
 const roomLabels: THREE.Sprite[] = [];
 const interactables: {mesh: THREE.Object3D; text: string}[] = [];
 
-function box(parent: THREE.Group, x:number,y:number,z:number,w:number,h:number,d:number, mat:THREE.Material, cast=true) {
+function box(parent: THREE.Object3D, x:number,y:number,z:number,w:number,h:number,d:number, mat:THREE.Material, cast=true) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat); m.position.set(x,y,z); m.castShadow=cast; m.receiveShadow=true; parent.add(m); return m;
 }
-function label(parent: THREE.Group, text:string, x:number,y:number,z:number, scale=1) {
+function label(parent: THREE.Object3D, text:string, x:number,y:number,z:number, scale=1) {
   const c=document.createElement('canvas'); c.width=512;c.height=128;
   const ctx=c.getContext('2d')!; ctx.fillStyle='rgba(8,35,39,.84)';ctx.roundRect(4,4,504,120,18);ctx.fill();
   ctx.strokeStyle='rgba(160,232,208,.8)';ctx.lineWidth=3;ctx.stroke();
@@ -56,7 +56,7 @@ function label(parent: THREE.Group, text:string, x:number,y:number,z:number, sca
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
   s.position.set(x,y,z);s.scale.set(3.8*scale,.95*scale,1);parent.add(s);roomLabels.push(s);return s;
 }
-function room(parent:THREE.Group, r:Room, y:number, wallH=2.8) {
+function room(parent:THREE.Object3D, r:Room, y:number, wallH=2.8) {
   const floorMat = new THREE.MeshStandardMaterial({color:r.color ?? 0xd8d8ce,roughness:.95});
   box(parent,r.x,y-.12,r.z,r.w,.24,r.d,floorMat,false);
   const t=.18, h=wallH;
@@ -74,20 +74,20 @@ function room(parent:THREE.Group, r:Room, y:number, wallH=2.8) {
   const marker=box(parent,r.x,y+.18,r.z+r.d/2+.65,.7,.35,.18,mats.darkBlue,false);
   interactables.push({mesh:marker,text:`${r.name} · Tekan E untuk melihat area ini`});
 }
-function corridor(parent:THREE.Group,x:number,z:number,w:number,d:number,y:number) {
+function corridor(parent:THREE.Object3D,x:number,z:number,w:number,d:number,y:number) {
   box(parent,x,y-.11,z,w,.22,d,mats.concrete,false);
   box(parent,x,y+2.75,z-d/2,w, .25,.16,mats.blue);
 }
-function stairs(parent:THREE.Group,x:number,z:number,y:number) {
-  const g=new THREE.Group();parent.add(g);
+function stairs(parent:THREE.Object3D,x:number,z:number,y:number) {
+  const g=new THREE.Object3D();parent.add(g);
   for(let i=0;i<12;i++) box(g,x,y+i*.22,z-i*.48,3,.22,.48,mats.concrete);
   box(g,x+1.55,y+1.35,z-2.7,.12,2.7,5.9,mats.darkBlue);
   label(g,'TANGGA ANTAR LANTAI',x,y+3,z-2.8,.7);
 }
-function desk(parent:THREE.Group,x:number,y:number,z:number) {
+function desk(parent:THREE.Object3D,x:number,y:number,z:number) {
   box(parent,x,y+.48,z,.95,.12,.55,mats.wood);box(parent,x,y+.23,z,.1,.46,.1,mats.black);box(parent,x,y+.23,z,.1,.46,.1,mats.black);
 }
-function classroomFurniture(parent:THREE.Group,x:number,y:number,z:number,rows=3,cols=3) {
+function classroomFurniture(parent:THREE.Object3D,x:number,y:number,z:number,rows=3,cols=3) {
   for(let a=0;a<rows;a++)for(let b=0;b<cols;b++){
     const xx=x+(b-(cols-1)/2)*1.55,zz=z+(a-(rows-1)/2)*1.5;
     desk(parent,xx,y,zz);
@@ -95,7 +95,7 @@ function classroomFurniture(parent:THREE.Group,x:number,y:number,z:number,rows=3
   }
 }
 function tree(x:number,z:number) {
-  const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);
+  const g=new THREE.Object3D();scene.add(g);g.position.set(x,0,z);
   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,2.2,8),mats.wood);trunk.position.y=1.1;trunk.castShadow=true;g.add(trunk);
   const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.35,1),mats.green);crown.position.y=2.8;crown.castShadow=true;g.add(crown);
 }
@@ -162,7 +162,7 @@ function buildFloor3(){
 buildFloor1();buildFloor2();buildFloor3();
 
 // FASE 3: interior tematik, papan nama, dan karakter sekolah.
-function signBoard(parent:THREE.Group,x:number,y:number,z:number,title:string,w=2.2){
+function signBoard(parent:THREE.Object3D,x:number,y:number,z:number,title:string,w=2.2){
   box(parent,x,y,z,w,1.0,.10,mats.darkBlue);
   const c=document.createElement('canvas');c.width=512;c.height=220;const ctx=c.getContext('2d')!;
   ctx.fillStyle='#123b43';ctx.fillRect(0,0,512,220);ctx.strokeStyle='#a4e9cf';ctx.lineWidth=8;ctx.strokeRect(8,8,496,204);
@@ -170,17 +170,17 @@ function signBoard(parent:THREE.Group,x:number,y:number,z:number,title:string,w=
   const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
   const panel=new THREE.Mesh(new THREE.PlaneGeometry(w-.12,.88),new THREE.MeshBasicMaterial({map:tex}));panel.position.set(x,y,z+.061);parent.add(panel);
 }
-function pcDesk(parent:THREE.Group,x:number,y:number,z:number){
+function pcDesk(parent:THREE.Object3D,x:number,y:number,z:number){
   desk(parent,x,y,z);box(parent,x,y+.98,z-.08,.72,.48,.08,mats.black);
   box(parent,x,y+.99,z-.025,.62,.37,.025,new THREE.MeshStandardMaterial({color:0x397e88,emissive:0x102c35}));
   box(parent,x,y+.29,z+.55,.55,.52,.12,mats.wood);
 }
-function bookShelf(parent:THREE.Group,x:number,y:number,z:number){
+function bookShelf(parent:THREE.Object3D,x:number,y:number,z:number){
   box(parent,x,y+1.2,z,1.8,2.4,.38,mats.wood);
   for(let i=0;i<4;i++){box(parent,x,y+.48+i*.48,z+.22,1.72,.055,.45,mats.darkBlue);
     for(let j=0;j<5;j++)box(parent,x-.68+j*.32,y+.72+i*.48,z+.22,.22,.42,.22,new THREE.MeshStandardMaterial({color:[0x477b78,0xb18a59,0x52709a,0x9a655e,0x78935f][j]}));}
 }
-function serverRack(parent:THREE.Group,x:number,y:number,z:number){
+function serverRack(parent:THREE.Object3D,x:number,y:number,z:number){
   box(parent,x,y+1.25,z,.9,2.5,.85,mats.black);box(parent,x,y+1.25,z+.44,.78,2.32,.04,mats.darkBlue);
   for(let i=0;i<5;i++){box(parent,x,y+.38+i*.42,z+.48,.64,.25,.035,mats.black,false);
     for(let j=0;j<3;j++){const led=new THREE.Mesh(new THREE.SphereGeometry(.035,8,8),new THREE.MeshBasicMaterial({color:j===0?0x71f0b2:0x6aa8d9}));led.position.set(x-.22+j*.2,y+.38+i*.42,z+.52);parent.add(led);}}
@@ -203,7 +203,7 @@ function addInteriorDetails(){
 }
 addInteriorDetails();
 function makeNpc(x:number,y:number,z:number,shirt:number,role:string){
- const npc=new THREE.Group();scene.add(npc);npc.position.set(x,y,z);
+ const npc=new THREE.Object3D();scene.add(npc);npc.position.set(x,y,z);
  const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.34,.62,4,8),new THREE.MeshStandardMaterial({color:shirt,roughness:.8}));torso.position.y=.94;torso.castShadow=true;npc.add(torso);
  const face=new THREE.Mesh(new THREE.SphereGeometry(.25,14,12),new THREE.MeshStandardMaterial({color:0xc98f6b}));face.position.y=1.62;face.castShadow=true;npc.add(face);
  label(npc,role,0,2.2,0,.52);return npc;
@@ -232,7 +232,7 @@ box(scene,20,14.15,3,86,.22,15,mats.blue,false);
 box(scene,20,16.1,3,86,.35,15,mats.roof,false);
 
 // Player capsule-like character
-const player=new THREE.Group();scene.add(player);player.position.set(3,0,18);
+const player=new THREE.Object3D();scene.add(player);player.position.set(3,0,18);
 const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.75,4,8),new THREE.MeshStandardMaterial({color:0x254b78,roughness:.8}));body.position.y=1.0;body.castShadow=true;player.add(body);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.29,16,12),new THREE.MeshStandardMaterial({color:0xd7a77f}));head.position.y=1.72;head.castShadow=true;player.add(head);
 const hair=new THREE.Mesh(new THREE.SphereGeometry(.3,16,8,0,Math.PI*2,0,Math.PI*.48),mats.black);hair.position.y=1.82;player.add(hair);
