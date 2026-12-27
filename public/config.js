@@ -1,3 +1,3 @@
 // Isi URL Web App Google Apps Script setelah deployment.
 // Contoh: window.GAME_API_URL = 'https://script.google.com/macros/s/DEPLOYMENT_ID/exec';
-window.GAME_API_URL = 'https://script.google.com/macros/s/AKfycbwHYxm8K47qS_u-WledL1LbGztb53Uzlu2gfl6cjs1vcjaYctX4aZT2Ybk-_8gwH6P-/exec';
+window.GAME_API_URL = 'https://script.googleusercontent.com/a/macros/guru.smk.belajar.id/echo?user_content_key=AYwcFupBFWrXfru_swKFx21wbnhpjwEcWuugsCmdx40Lzs8qsblBKwHF2L_yXYy4dQ9Ap6fF_4HzQi5SxG909dfFoIWgnEhgDMM-Pw4NLd2Mogotq9jdQp4RmmOng-Y9bvHNLT4p7z6Z-bBdru-GCXw7_VmGUiM99RGm77zyDPrflvgO5LmZluUHXV-xBHuHigMq2QbvihrqdoiHJWHr6HnjiE0h_tO73QRP_NYMcnaoEIybRvywYSqkIW3dBn2J0fsZxvwKA5H0Gbbu2ijWB_-ziavELQeoVEOxyB09WSn6c6h5QLaVrQk&lib=MVdOUlWN1N31_IMxThp_TgIh4jLTfeP9t';
